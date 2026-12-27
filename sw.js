@@ -1,6 +1,6 @@
 /* Keel - keeps the app on the phone so it opens without internet.
    Change VERSION with every update, so phones fetch the new files. */
-const VERSION = 'keel-1';
+const VERSION = 'keel-2';
 const FILES = ['./', 'index.html', 'style.css', 'data.js', 'logic.js', 'anim.js', 'app.js', 'pics.js', 'food.js', 'progress.js', 'peacock.js', 'settings.js', 'sync.js', 'phone.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'fonts/outfit-latin.woff2'];
 
 self.addEventListener('install', ev => ev.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

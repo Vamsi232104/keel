@@ -4,7 +4,7 @@
    The key stays in this phone's storage and goes only to api.github.com. It is never put in a backup. */
 const REPO = 'keel-data', FILE = 'keel.json', SYNCKEY = KEY + '_sync';
 const NEWREPO = `https://github.com/new?name=${REPO}&visibility=private&description=My+Keel+backup`;
-const newKeyLink = () => `https://github.com/settings/personal-access-tokens/new?name=Keel+${today()}&description=Keel+backup&contents=write&expires_in=366`;
+const newKeyLink = () => `https://github.com/settings/personal-access-tokens/new?name=Keel+${today()}&description=Keel+backup&contents=write&expires_in=365`;
 
 /* key, login: the connection. phone: which phone sent the last copy. sha: the version on GitHub that we know.
    sent: mark of what was last sent. at: when. n: workouts in it. bad: '', 'key', 'write', 'repo', 'public' or 'other'. */
@@ -111,8 +111,12 @@ Object.assign(ACT, {
   connect() {
     openSheet(`${sheetTop('Connect GitHub')}<ol class="steps">
       <li><b>Make a private place</b><p class="quiet">The name is already filled in. Check that it says <b>Private</b>, then tap <b>Create repository</b>. Already have ${REPO}? Skip this step.</p><a class="btn alt" href="${NEWREPO}" target="_blank" rel="noopener noreferrer">Open GitHub ${icon('out', 18)}</a></li>
-      <li><b>Make a key</b><p class="quiet">Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>${REPO}</b>. Tap <b>Generate token</b>, then copy it.</p><a class="btn alt" href="${newKeyLink()}" target="_blank" rel="noopener noreferrer">Make the key ${icon('out', 18)}</a></li>
+      <li><b>Make a key</b><p class="quiet">Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>${REPO}</b>. Tap <b>Generate token</b>, then copy it.</p><a class="btn alt" href="${newKeyLink()}" target="_blank" rel="noopener noreferrer">Make the key ${icon('out', 18)}</a><p class="quiet">Did the GitHub app open? It cannot make keys. Copy the link and paste it at the top of Chrome.</p><button class="btn alt" data-act="copyKeyLink">Copy link</button></li>
       <li><b>Paste the key here</b><p class="quiet">It stays on this phone. Do not send it to anyone.</p><form class="onecol" data-form="connect"><input type="password" name="token" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="github_pat_..." aria-label="Paste the key" aria-describedby="keyerr"><p id="keyerr" class="small aqua" aria-live="polite"></p><button class="btn">Connect</button></form></li></ol>`, 'Connect GitHub');
+  },
+  async copyKeyLink() {
+    const b = document.querySelector('[data-act="copyKeyLink"]');
+    try { await navigator.clipboard.writeText(newKeyLink()); b.textContent = 'Copied. Now open Chrome'; } catch (e) { b.textContent = 'Copy did not work. Try again'; }
   },
   takeCopy() { const f = found; pending = f.there.copy; link(f.there.sha, pending.state.sessions.length); ACT.restoreYes(); SYNC.sent = ''; saveSync(); syncNow(); },
   keepPhone() { link(found.there.sha, 0); closeSheet(); render(); syncNow(); },
